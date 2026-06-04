@@ -1,29 +1,47 @@
-const { fetchNews } = require("../services/newsService");
+const { fetchCategoryNews } = require("../services/newsService");
 
-const getNews = async (req, res) => {
+const getCategoryNews = async (req, res) => {
   try {
-    const articles = await fetchNews();
+    const category = req.params.category;
 
-    const formattedNews = articles.map((article) => ({
+    const categoryQueries = {
+      ai: "artificial intelligence OR openai OR machine learning",
+      internships: "software internship OR engineering internship",
+      placements: "hiring OR campus placement OR recruitment",
+      coding: "programming OR javascript OR python OR react",
+      startups: "startup funding OR startup technology",
+    };
+
+    const query =
+      categoryQueries[category] ||
+      "technology";
+
+    const articles =
+      await fetchCategoryNews(query);
+
+    const news = articles.map((article) => ({
       title: article.title,
-      category: "Technology",
       description: article.description,
       image: article.image,
       url: article.url,
       publishedAt: article.publishedAt,
+      category,
     }));
 
     res.json({
       success: true,
-      count: formattedNews.length,
-      news: formattedNews,
+      category,
+      count: news.length,
+      news,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: "Failed to fetch news",
+      message: error.message,
     });
   }
 };
 
-module.exports = { getNews };
+module.exports = {
+  getCategoryNews,
+};

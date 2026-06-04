@@ -1,8 +1,10 @@
 const express = require("express");
 const router = express.Router();
 
-const { getNews } = require("../controllers/newsController");
+const {
+  getCategoryNews,
+} = require("../controllers/newsController");
 
-router.get("/", getNews);
+router.get("/:category", getCategoryNews);
 
 module.exports = router;
